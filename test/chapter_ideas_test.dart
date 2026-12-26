@@ -210,8 +210,20 @@ void main() {
         chapterEndParaIndex: 1000000,
         paragraphs: [ParagraphIdeas(paraIndex: 1, count: 17)],
       );
-      expect(textNoEnd.chapterCommentsCount, 0);
-      expect(textNoEnd.chapterCommentsTarget, 1000000);
+      // 没有章末桶（QQ 书源未配置章评规则 / 七猫部分章节章评计数为 0）时，
+      // 计数回退到整章总数，入口回到最后一个段评桶而不是空章评。
+      expect(textNoEnd.chapterCommentsCount, 17);
+      expect(textNoEnd.chapterCommentsTarget, 1);
+
+      const textEmptyEnd = ChapterIdeas(
+        chapterEndParaIndex: 1000000,
+        paragraphs: [
+          ParagraphIdeas(paraIndex: 1, count: 17),
+          ParagraphIdeas(paraIndex: 1000000, count: 0),
+        ],
+      );
+      expect(textEmptyEnd.chapterCommentsCount, 17);
+      expect(textEmptyEnd.chapterCommentsTarget, 1);
     });
   });
 

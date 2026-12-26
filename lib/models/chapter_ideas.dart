@@ -178,23 +178,33 @@ class ChapterIdeas {
   /// Comment count shown on the 本章评论 entry.
   ///
   /// Official sources (番茄) count paragraph ideas toward the chapter's total,
-  /// matching the shipped reader. Text sources (Legado) keep chapter-end
-  /// comments in their own bucket, so only that bucket belongs on the entry.
-  int get chapterCommentsCount =>
-      chapterEndParaIndex == chapterEndIdeaParaIndexFloor
-      ? total
-      : chapterEndIdeaCount(this);
+  /// matching the shipped reader. Text sources (Legado) prefer their own
+  /// chapter-end bucket, but fall back to the whole-chapter total when the
+  /// source has no chapter-comment rule or returns no count (QQ 浏览器、部分七猫章节),
+  /// so the entry never reads 0 while paragraph comments exist.
+  int get chapterCommentsCount {
+    if (chapterEndParaIndex == chapterEndIdeaParaIndexFloor) return total;
+    final endCount = chapterEndIdeaCount(this);
+    return endCount > 0 ? endCount : total;
+  }
 
   /// Paragraph bucket the 本章评论 entry opens.
   ///
-  /// Official sources without a chapter-end bucket keep the shipped behavior
-  /// and open the last paragraph bucket instead of an empty 10000 request;
-  /// text sources open their empty chapter-end bucket so chapter comments
-  /// never fall back to a body paragraph.
-  int get chapterCommentsTarget =>
-      chapterEndParaIndex == chapterEndIdeaParaIndexFloor
-      ? (paragraphs.isEmpty ? chapterEndParaIndex : paragraphs.last.paraIndex)
-      : chapterEndIdeaTargetIndex(this);
+  /// Official sources keep the shipped behavior and open the last bucket when
+  /// there is no chapter-end one. Text sources prefer their real chapter-end
+  /// bucket and likewise fall back to the last paragraph bucket instead of an
+  /// empty chapter-end discussion when the source has no chapter comments.
+  int get chapterCommentsTarget {
+    if (chapterEndParaIndex == chapterEndIdeaParaIndexFloor) {
+      return paragraphs.isEmpty
+          ? chapterEndParaIndex
+          : paragraphs.last.paraIndex;
+    }
+    final endIndex = chapterEndIdeaParaIndex(this);
+    if (endIndex != null) return endIndex;
+    if (withIdeas.isNotEmpty) return withIdeas.last.paraIndex;
+    return paragraphs.isEmpty ? chapterEndParaIndex : paragraphs.last.paraIndex;
+  }
 
   ParagraphIdeas? forParagraph(int paraIndex) {
     for (final p in paragraphs) {

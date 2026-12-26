@@ -384,7 +384,7 @@ void main() {
       await pumpReaderAndSettle(tester);
     }
 
-    testWidgets('text-source chapter footer excludes paragraph counts', (
+    testWidgets('text-source chapter footer prefers chapter-end count', (
       tester,
     ) async {
       for (final count in [2, 0]) {
@@ -405,7 +405,7 @@ void main() {
             ),
           ),
         );
-        expect(find.text(count == 2 ? '本章评论 2' : '本章评论'), findsOneWidget);
+        expect(find.text(count == 2 ? '本章评论 2' : '本章评论 17'), findsOneWidget);
       }
     });
 

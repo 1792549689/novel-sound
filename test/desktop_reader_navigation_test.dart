@@ -789,7 +789,7 @@ void main() {
       expect(after, closeTo(before, 1));
     });
   }
-  testWidgets('没有章末桶时本章评论入口仍在，点开章末索引而不回退到最后正文段', (t) async {
+  testWidgets('文本源没有章末桶时，本章评论回退到最后一个段评桶', (t) async {
     await open(
       t,
       docked: false,
@@ -799,15 +799,15 @@ void main() {
         chapterEndParaIndex: 1000000,
         paragraphs: [
           ParagraphIdeas(paraIndex: 1, count: 17),
-          ParagraphIdeas(paraIndex: 2, count: 0),
+          ParagraphIdeas(paraIndex: 2, count: 5),
         ],
       ),
     );
     expect(key('reader-scroll-chapter-comments'), findsOneWidget);
     expect(calls, isEmpty);
     await tap(t, key('reader-scroll-chapter-comments'));
-    expect(calls, ['a-1000000']);
-    expect(find.text('评论a-1000000-0'), findsOneWidget);
+    expect(calls, ['a-2']);
+    expect(find.text('评论a-2-0'), findsOneWidget);
   });
 
   for (final show in [false, true]) {

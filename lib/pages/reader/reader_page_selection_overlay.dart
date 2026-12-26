@@ -305,8 +305,8 @@ extension _ReaderPageSelectionOverlay on _ReaderPageState {
   }
 
   /// The paragraph index a 章末 entry opens: the real chapter-end bucket when
-  /// present; otherwise official sources keep their last bucket while text
-  /// sources open an empty chapter-end discussion.
+  /// present; otherwise the last paragraph bucket (official sources always,
+  /// text sources without chapter comments as a fallback).
   int _chapterEndParagraph() => _ideas.chapterCommentsTarget;
 
   void _hideControlsOnDrag() {
