@@ -190,39 +190,36 @@ void main() {
   });
 
   group('bubble variant gating', () {
-    test(
-      'plain for ordinary comments, checkmark for many users, nib for the author',
-      () {
-        // Build the three buckets directly through the parsed payload.
-        final parsed = ChapterIdeas.fromPayload(const {
-          'code': 0,
+    test('plain for ordinary comments, checkmark for many users, nib for the author', () {
+      // Build the three buckets directly through the parsed payload.
+      final parsed = ChapterIdeas.fromPayload(const {
+        'code': 0,
+        'data': {
           'data': {
-            'data': {
-              '0': {'count': 5, 'user_count': 0, 'is_author_comment': false},
-              '1': {'count': 5, 'user_count': 3, 'is_author_comment': false},
-              '2': {'count': 5, 'user_count': 0, 'is_author_comment': true},
-            },
+            '0': {'count': 5, 'user_count': 0, 'is_author_comment': false},
+            '1': {'count': 5, 'user_count': 3, 'is_author_comment': false},
+            '2': {'count': 5, 'user_count': 0, 'is_author_comment': true},
           },
-        });
-        expect(
-          parsed.forParagraph(0)!.bubbleVariant,
-          ParagraphBubbleVariant.plain,
-        );
-        expect(
-          parsed.forParagraph(1)!.bubbleVariant,
-          ParagraphBubbleVariant.users,
-        );
-        expect(
-          parsed.forParagraph(2)!.bubbleVariant,
-          ParagraphBubbleVariant.author,
-        );
-        expect(parsed.bubbleVariants, {
-          0: ParagraphBubbleVariant.plain,
-          1: ParagraphBubbleVariant.users,
-          2: ParagraphBubbleVariant.author,
-        });
-      },
-    );
+        },
+      });
+      expect(
+        parsed.forParagraph(0)!.bubbleVariant,
+        ParagraphBubbleVariant.plain,
+      );
+      expect(
+        parsed.forParagraph(1)!.bubbleVariant,
+        ParagraphBubbleVariant.users,
+      );
+      expect(
+        parsed.forParagraph(2)!.bubbleVariant,
+        ParagraphBubbleVariant.author,
+      );
+      expect(parsed.bubbleVariants, {
+        0: ParagraphBubbleVariant.plain,
+        1: ParagraphBubbleVariant.users,
+        2: ParagraphBubbleVariant.author,
+      });
+    });
   });
 
   group('bubble label', () {
@@ -329,8 +326,7 @@ void main() {
       expect(
         alphaAt(centreX.round(), boxTop + 6),
         lessThan(32),
-        reason:
-            'inside the bubble body, above the glyph, must stay near-transparent',
+        reason: 'inside the bubble body, above the glyph, must stay near-transparent',
       );
 
       // The mask is mostly transparent (15.8% opaque); a filled bubble would
@@ -388,7 +384,9 @@ void main() {
       await pumpReaderAndSettle(tester);
     }
 
-    testWidgets('chapter footer excludes paragraph counts', (tester) async {
+    testWidgets('text-source chapter footer excludes paragraph counts', (
+      tester,
+    ) async {
       for (final count in [2, 0]) {
         await tester.pumpWidget(
           MaterialApp(
@@ -396,12 +394,10 @@ void main() {
               body: ReaderJoinedChapterEnd(
                 index: 0,
                 ideas: ChapterIdeas(
+                  chapterEndParaIndex: 1000000,
                   paragraphs: [
                     const ParagraphIdeas(paraIndex: 0, count: 17),
-                    ParagraphIdeas(
-                      paraIndex: chapterEndIdeaParaIndexFloor,
-                      count: count,
-                    ),
+                    ParagraphIdeas(paraIndex: 1000000, count: count),
                   ],
                 ),
                 onComments: () {},
@@ -411,6 +407,29 @@ void main() {
         );
         expect(find.text(count == 2 ? '本章评论 2' : '本章评论'), findsOneWidget);
       }
+    });
+
+    testWidgets('official chapter footer keeps the chapter total', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: ReaderJoinedChapterEnd(
+              index: 0,
+              ideas: const ChapterIdeas(
+                paragraphs: [
+                  ParagraphIdeas(paraIndex: 0, count: 17),
+                  ParagraphIdeas(paraIndex: 10000, count: 2),
+                ],
+              ),
+              onComments: () {},
+            ),
+          ),
+        ),
+      );
+      // 番茄等官方源的章评入口沿用官方原版：显示整章段评总数。
+      expect(find.text('本章评论 19'), findsOneWidget);
     });
 
     testWidgets('changing bubble size re-measures the current chapter', (

@@ -21,6 +21,7 @@ import 'package:fqapp/widgets/reader/reader_ideas_sheet.dart';
 import 'package:fqapp/widgets/reader/reader_joined_scroll.dart';
 import 'package:fqapp/widgets/reader/reader_paged_view.dart';
 import 'package:fqapp/widgets/reader/reader_status_bar.dart';
+
 import 'support/fakes.dart';
 
 void main() {
@@ -95,9 +96,8 @@ void main() {
               final target = i == 75 ? '云海${chapter.itemId}' : '';
               return '<p idx="$i">第 $i 段，清晨的风从窗边吹来。远处的街道传来一阵清脆的铃声。$target</p>';
             }).join();
-            return parseChapterContent(
-              '<article>$body</article>',
-            ).toCacheText();
+            return parseChapterContent('<article>$body</article>')
+                .toCacheText();
           },
           ideasLoader: loadIdeas ?? (_) async => ideas,
           commentResolver: (chapter, paragraph, cursor) async {
@@ -796,6 +796,7 @@ void main() {
       scroll: true,
       short: true,
       loadIdeas: (_) async => const ChapterIdeas(
+        chapterEndParaIndex: 1000000,
         paragraphs: [
           ParagraphIdeas(paraIndex: 1, count: 17),
           ParagraphIdeas(paraIndex: 2, count: 0),
@@ -805,8 +806,8 @@ void main() {
     expect(key('reader-scroll-chapter-comments'), findsOneWidget);
     expect(calls, isEmpty);
     await tap(t, key('reader-scroll-chapter-comments'));
-    expect(calls, ['a-10000']);
-    expect(find.text('评论a-10000-0'), findsOneWidget);
+    expect(calls, ['a-1000000']);
+    expect(find.text('评论a-1000000-0'), findsOneWidget);
   });
 
   for (final show in [false, true]) {

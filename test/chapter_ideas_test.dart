@@ -174,6 +174,45 @@ void main() {
       expect(isChapterEndIdeaParaIndex(1000000), isTrue);
       expect(isChapterEndIdeaParaIndex(null), isFalse);
     });
+
+    test('chapter-entry count and target follow the source kind', () {
+      // 官方源（番茄）：计数沿用官方原版的整章总数；无 10000 桶时沿用最后桶。
+      const official = ChapterIdeas(
+        paragraphs: [
+          ParagraphIdeas(paraIndex: 1, count: 17),
+          ParagraphIdeas(paraIndex: 2, count: 32),
+        ],
+      );
+      expect(official.chapterCommentsCount, 49);
+      expect(official.chapterCommentsTarget, 2);
+
+      const officialWithEnd = ChapterIdeas(
+        paragraphs: [
+          ParagraphIdeas(paraIndex: 1, count: 17),
+          ParagraphIdeas(paraIndex: 10000, count: 5),
+        ],
+      );
+      expect(officialWithEnd.chapterCommentsCount, 22);
+      expect(officialWithEnd.chapterCommentsTarget, 10000);
+
+      // Legado 文本源：章末入口只统计章末桶，无桶时打开空章评而不落到正文。
+      const text = ChapterIdeas(
+        chapterEndParaIndex: 1000000,
+        paragraphs: [
+          ParagraphIdeas(paraIndex: 1, count: 17),
+          ParagraphIdeas(paraIndex: 1000000, count: 9),
+        ],
+      );
+      expect(text.chapterCommentsCount, 9);
+      expect(text.chapterCommentsTarget, 1000000);
+
+      const textNoEnd = ChapterIdeas(
+        chapterEndParaIndex: 1000000,
+        paragraphs: [ParagraphIdeas(paraIndex: 1, count: 17)],
+      );
+      expect(textNoEnd.chapterCommentsCount, 0);
+      expect(textNoEnd.chapterCommentsTarget, 1000000);
+    });
   });
 
   group('parseParagraphComments', () {

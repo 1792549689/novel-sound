@@ -344,9 +344,8 @@ extension _ReaderPageContent on _ReaderPageState {
               liveRegion: true,
               child: DecoratedBox(
                 decoration: BoxDecoration(
-                  color: Theme.of(
-                    context,
-                  ).colorScheme.surfaceContainerHighest.withValues(alpha: .94),
+                  color: Theme.of(context).colorScheme.surfaceContainerHighest
+                      .withValues(alpha: .94),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Padding(
@@ -484,7 +483,7 @@ extension _ReaderPageContent on _ReaderPageState {
                     child: content,
                   );
           }
-          final endCount = chapterEndIdeaCount(_ideas);
+          final endCount = _ideas.chapterCommentsCount;
           final footer = Padding(
             padding: const EdgeInsets.only(top: 12),
             child: Row(

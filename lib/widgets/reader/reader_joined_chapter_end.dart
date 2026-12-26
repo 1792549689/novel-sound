@@ -27,7 +27,7 @@ class ReaderJoinedChapterEnd extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final endCount = chapterEndIdeaCount(ideas);
+    final endCount = ideas.chapterCommentsCount;
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [

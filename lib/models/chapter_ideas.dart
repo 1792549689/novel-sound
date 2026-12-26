@@ -175,6 +175,27 @@ class ChapterIdeas {
     return sum;
   }
 
+  /// Comment count shown on the 本章评论 entry.
+  ///
+  /// Official sources (番茄) count paragraph ideas toward the chapter's total,
+  /// matching the shipped reader. Text sources (Legado) keep chapter-end
+  /// comments in their own bucket, so only that bucket belongs on the entry.
+  int get chapterCommentsCount =>
+      chapterEndParaIndex == chapterEndIdeaParaIndexFloor
+      ? total
+      : chapterEndIdeaCount(this);
+
+  /// Paragraph bucket the 本章评论 entry opens.
+  ///
+  /// Official sources without a chapter-end bucket keep the shipped behavior
+  /// and open the last paragraph bucket instead of an empty 10000 request;
+  /// text sources open their empty chapter-end bucket so chapter comments
+  /// never fall back to a body paragraph.
+  int get chapterCommentsTarget =>
+      chapterEndParaIndex == chapterEndIdeaParaIndexFloor
+      ? (paragraphs.isEmpty ? chapterEndParaIndex : paragraphs.last.paraIndex)
+      : chapterEndIdeaTargetIndex(this);
+
   ParagraphIdeas? forParagraph(int paraIndex) {
     for (final p in paragraphs) {
       if (p.paraIndex == paraIndex) return p;

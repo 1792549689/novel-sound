@@ -456,7 +456,7 @@ extension _ReaderJoinedContent on _ReaderPageState {
       marksRefresher: _refreshJoinedChapterMarks,
       onChapterComments: (index, chapter) => unawaited(
         _showIdeas(
-          focusParaIndex: chapterEndIdeaTargetIndex(chapter.ideas),
+          focusParaIndex: chapter.ideas.chapterCommentsTarget,
           sourceChapter: _chapters[index],
           sourceIdeas: chapter.ideas,
         ),

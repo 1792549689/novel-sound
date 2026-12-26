@@ -274,7 +274,7 @@ extension _ReaderPageSelectionOverlay on _ReaderPageState {
   /// directly to the next text page; their comments are in the reader toolbar.
   Widget _buildChapterEndPage(ReaderThemePreset preset) {
     final endIndex = _chapterEndParagraph();
-    final commentCount = chapterEndIdeaCount(_ideas);
+    final commentCount = _ideas.chapterCommentsCount;
     return ColoredBox(
       color: _contentBackgroundColor,
       child: Center(
@@ -305,9 +305,9 @@ extension _ReaderPageSelectionOverlay on _ReaderPageState {
   }
 
   /// The paragraph index a 章末 entry opens: the real chapter-end bucket when
-  /// present, otherwise the source's chapter-end index. Never the last body
-  /// paragraph — a chapter with no 章末章评 opens an empty discussion.
-  int _chapterEndParagraph() => chapterEndIdeaTargetIndex(_ideas);
+  /// present; otherwise official sources keep their last bucket while text
+  /// sources open an empty chapter-end discussion.
+  int _chapterEndParagraph() => _ideas.chapterCommentsTarget;
 
   void _hideControlsOnDrag() {
     _pauseAutoReadForGesture();
