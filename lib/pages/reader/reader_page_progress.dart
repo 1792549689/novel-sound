@@ -78,6 +78,7 @@ extension _ReaderPageProgress on _ReaderPageState {
     // builder alone would leave an empty gap at the paragraph end.
     final bubblesVisible = _preferences.showParagraphBubbles;
     final reusable =
+        _layoutMode != null &&
         _chapterLayout?.spec == spec &&
         _layoutRulesMatchStores(_chapterLayout!) &&
         _layoutIdeasRevision == _ideasRevision &&
@@ -607,29 +608,22 @@ extension _ReaderPageProgress on _ReaderPageState {
   /// shows through. The chapter switch itself was already committed.
   void _onChapterTurnCompleted(ReaderChapterTurn turn) {
     if (!mounted || !identical(_chapterTurnRequest, turn)) return;
-    final pendingIdeas = _pendingTurnIdeas;
-    final pendingUnderlines = _pendingTurnUnderlines;
-    _pendingTurnIdeas = null;
-    _pendingTurnUnderlines = null;
-    _setState(() {
-      _chapterTurnRequest = null;
-      if (pendingIdeas != null) {
-        _ideas = pendingIdeas;
-        ++_ideasRevision;
-      }
-      if (pendingUnderlines != null) {
-        final underlinesChanged =
-            !setEquals(_underlines, pendingUnderlines.ids) ||
-            !mapEquals(
-              _paragraphUnderlineColors,
-              pendingUnderlines.paragraphColors,
-            );
-        _underlines = pendingUnderlines.ids;
-        _paragraphUnderlineColors = pendingUnderlines.paragraphColors;
-        _rangeUnderlines = pendingUnderlines.ranges;
-        if (underlinesChanged) ++_underlineRevision;
-      }
-    });
+    _setState(() => _chapterTurnRequest = null);
+  }
+
+  // The pager drains accepted taps after completing the chapter animation.
+  // Let it commit their anchors before replacing its layout. Observe frames
+  // driven by the pager itself, without pumping frames during a held gesture.
+  Future<void> _waitForPageTurns(int generation) async {
+    while (mounted &&
+        generation == _loadGeneration &&
+        _paged &&
+        (_chapterTurnRequest != null ||
+            (_pagedKey.currentState?.isTurning ?? false))) {
+      final frame = Completer<void>();
+      WidgetsBinding.instance.addPostFrameCallback((_) => frame.complete());
+      await frame.future;
+    }
   }
 
   Future<void> _maybeAiPrefetch() async {
@@ -683,24 +677,31 @@ extension _ReaderPageProgress on _ReaderPageState {
     required Chapter chapter,
     required double progress,
   }) async {
+    final controller = AiReadingController.instance;
+    final statusGeneration = controller.chapterStatusGeneration(
+      widget.bookId,
+      chapter.itemId,
+    );
     try {
       final loaded = await _chapterText(chapter);
       if (!mounted ||
           _index != sourceIndex ||
           !_routeCurrent ||
+          _changingChapter ||
           orderRevision != _chapterOrderRevision) {
         return;
       }
       final content = ChapterContent.fromCacheText(loaded.text);
       // 预取的结果要和用户自己点校对时一致，所以同样带上读者留言；评论改
       // 成惰性加载，只有真正要发模型请求（未命中正式缓存等）时才拉取。
-      await AiReadingController.instance.maybePrefetch(
+      await controller.maybePrefetch(
         bookId: widget.bookId,
         nextChapterId: chapter.itemId,
         nextChapterTitle: chapter.title,
         nextContent: content,
         nextChapterVersion: chapter.version,
         chapterProgress: progress,
+        statusGeneration: statusGeneration,
         commentsLoader: () => _chapterReaderComments(
           itemId: chapter.itemId,
           version: chapter.version,

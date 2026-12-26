@@ -1124,6 +1124,7 @@ extension _ReaderPageSelection on _ReaderPageState {
         paragraphColors = const {};
         ranges = const [];
       }
+      await _waitForPageTurns(loadGeneration);
       if (!mounted ||
           loadGeneration != _loadGeneration ||
           requestGeneration != _underlineLoadGeneration ||
@@ -1150,14 +1151,6 @@ extension _ReaderPageSelection on _ReaderPageState {
           !mapEquals(_paragraphUnderlineColors, paragraphColors);
       final rangesChanged = !_sameRangeUnderlines(_rangeUnderlines, ranges);
       if (!underlinesChanged && !rangesChanged) return;
-      if (_chapterTurnRequest != null) {
-        _pendingTurnUnderlines = (
-          ids: ids,
-          paragraphColors: paragraphColors,
-          ranges: ranges,
-        );
-        return;
-      }
       _setState(() {
         _underlines = ids;
         _paragraphUnderlineColors = paragraphColors;
